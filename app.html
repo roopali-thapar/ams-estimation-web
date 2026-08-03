@@ -1,0 +1,862 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>AMS Estimation Web &#8212; v16a</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,"Segoe UI",system-ui,sans-serif;font-size:14px;line-height:1.55;background:#f0f2f5;color:#1f2328}
+.appbar{background:#0f172a;color:#fff;padding:13px 24px;display:flex;align-items:center;gap:10px}
+.appbar .badge{background:#2563eb;padding:3px 10px;border-radius:4px;font-size:11px;font-weight:700;letter-spacing:.5px}
+.appbar .badge2{background:#16a34a;padding:3px 10px;border-radius:4px;font-size:11px;font-weight:700;letter-spacing:.5px}
+.appbar h1{font-size:15px;font-weight:600;flex:1}
+.tabbar{display:flex;background:#fff;border-bottom:2px solid #e5e7eb;padding:0 20px}
+.tabbar button{padding:12px 22px;border:none;background:none;cursor:pointer;font-size:13px;font-weight:500;color:#6b7280;border-bottom:3px solid transparent;margin-bottom:-2px}
+.tabbar button.active{color:#1f2328;border-bottom-color:#2563eb;font-weight:700}
+.tabbar button:hover:not(.active){color:#1f2328;background:#f9fafb}
+.page{display:none;padding:20px 24px;max-width:1080px;margin:0 auto}
+.page.active{display:block}
+.card{background:#fff;border:1px solid #e5e7eb;border-radius:8px;padding:18px 20px;margin-bottom:14px}
+.ct{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.7px;color:#6b7280;margin-bottom:14px;padding-bottom:10px;border-bottom:1px solid #f0f2f5}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:12px 20px}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px 16px}
+.g4{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:12px 16px}
+.field{display:flex;flex-direction:column;gap:5px}
+.field label{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.4px;color:#6b7280}
+.field input,.field select,.field textarea{padding:8px 10px;border:1.5px solid #d1d5db;border-radius:5px;font-size:13px;color:#1f2328;background:#fff;width:100%}
+.field input:focus,.field select:focus,.field textarea:focus{outline:none;border-color:#2563eb}
+.field input.der{background:#eff6ff;border-color:#bfdbfe;color:#1d4ed8;font-weight:600}
+.hint{font-size:11px;color:#9ca3af}
+.radio-row{display:flex;gap:24px;margin-top:6px}
+.radio-row label{display:flex;align-items:center;gap:7px;font-size:13px;color:#1f2328;cursor:pointer}
+.vb{padding:7px 12px;border-radius:5px;font-size:12px;font-weight:600;margin-top:10px}
+.ok{background:#f0fdf4;color:#15803d}.err{background:#fef2f2;color:#dc2626}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:10px 28px;background:#2563eb;color:#fff;border:none;border-radius:5px;font-size:13px;font-weight:700;cursor:pointer;margin-top:6px}
+.btn:hover{background:#1d4ed8}
+.btn-green{background:#16a34a}.btn-green:hover{background:#15803d}
+.btn-sm{padding:7px 16px;font-size:12px;margin-top:0}
+.adv-hdr{font-size:12px;font-weight:700;color:#2563eb;cursor:pointer;user-select:none;display:flex;align-items:center;gap:6px;padding:4px 0}
+.adv-body{display:none;margin-top:14px}
+.adv-body.open{display:block}
+.adv-st{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:#6b7280;margin-bottom:10px;padding-bottom:6px;border-bottom:1px solid #f0f2f5}
+.tt{width:100%;border-collapse:collapse;font-size:12px}
+.tt th{background:#f9fafb;border:1px solid #e5e7eb;padding:6px 7px;text-align:center;font-weight:700;font-size:10px;text-transform:uppercase;color:#6b7280;white-space:nowrap}
+.tt th:first-child{text-align:left}
+.tt td{border:1px solid #e5e7eb;padding:4px 5px;vertical-align:middle}
+.tt td.td-name{padding-left:4px;min-width:160px}
+.tt input.tt-name{width:148px;padding:3px 6px;border:1px solid #d1d5db;border-radius:3px;font-size:11px;text-align:left;font-weight:500}
+.tt input.tt-num{width:60px;padding:3px 5px;border:1px solid #d1d5db;border-radius:3px;font-size:11px;text-align:right}
+.tt input.tt-num:focus,.tt input.tt-name:focus{border-color:#2563eb;outline:none}
+.tt .sr td{background:#f9fafb;font-weight:700;font-size:11px}
+.tt .del-btn{background:none;border:none;cursor:pointer;color:#dc2626;font-size:14px;padding:2px 5px;border-radius:3px;line-height:1}
+.tt .del-btn:hover{background:#fee2e2}
+.add-tech-btn{margin-top:8px;display:inline-flex;align-items:center;gap:5px;padding:6px 14px;background:#f0fdf4;border:1px dashed #16a34a;border-radius:5px;color:#16a34a;font-size:12px;font-weight:700;cursor:pointer}
+.add-tech-btn:hover{background:#dcfce7}
+.kpis4{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}
+.kpi{background:#fff;border:1px solid #e5e7eb;border-radius:8px;padding:15px 16px;position:relative;overflow:hidden}
+.kpi::before{content:"";position:absolute;top:0;left:0;width:4px;height:100%}
+.kpi.blue::before{background:#2563eb}.kpi.green::before{background:#16a34a}
+.kpi.purple::before{background:#7c3aed}.kpi.orange::before{background:#d97706}
+.kpi.teal::before{background:#0891b2}
+.kpi .kl{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;color:#6b7280;margin-bottom:4px}
+.kpi .kv{font-size:23px;font-weight:800;line-height:1.1;margin-bottom:3px}
+.kpi .ks{font-size:11px;color:#6b7280}
+.kpi.blue .kv{color:#2563eb}.kpi.green .kv{color:#16a34a}
+.kpi.purple .kv{color:#7c3aed}.kpi.orange .kv{color:#d97706}
+.kpi.teal .kv{color:#0891b2}
+.savings-banner{background:linear-gradient(135deg,#0f172a 0%,#1e3a5f 100%);color:#fff;border-radius:8px;padding:20px 24px;margin-bottom:16px;display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:16px}
+.sb-item .sb-label{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;color:#93c5fd;margin-bottom:4px}
+.sb-item .sb-val{font-size:26px;font-weight:800;color:#fff;line-height:1.1}
+.sb-item .sb-sub{font-size:11px;color:#93c5fd;margin-top:3px}
+.rt{width:100%;border-collapse:collapse;font-size:12px}
+.rt th{background:#f9fafb;border:1px solid #e5e7eb;padding:7px 10px;text-align:left;font-weight:700;font-size:11px;color:#6b7280;white-space:nowrap}
+.rt td{border:1px solid #e5e7eb;padding:7px 10px;color:#1f2328}
+.rt tr:hover td{background:#fafafa}
+.rt .n{text-align:right;font-variant-numeric:tabular-nums;font-family:ui-monospace,monospace;font-size:12px}
+.rt .tr td{font-weight:700;background:#f3f4f6}
+.ag{color:#16a34a;font-weight:600}.hu{color:#2563eb;font-weight:600}
+.p2{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px}
+.sbar-row{display:flex;align-items:center;gap:8px;margin-bottom:6px;font-size:11px}
+.sbar-label{width:200px;flex-shrink:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sbar-track{flex:1;height:16px;background:#e5e7eb;border-radius:4px;overflow:hidden;display:flex}
+.sbar-seg{height:16px}
+.sbar-vals{width:130px;flex-shrink:0;text-align:right;font-family:ui-monospace,monospace}
+.cmp-header{background:#1e3a5f;color:#fff;padding:10px 14px;border-radius:6px 6px 0 0;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px}
+.cmp-body{border:1px solid #bfdbfe;border-top:none;border-radius:0 0 6px 6px;overflow:hidden;margin-bottom:14px}
+.ho{color:#d97706;font-weight:600}
+.rt .gov-row td{background:#fefce8;color:#92400e;font-style:italic}
+/* Save strip */
+.save-strip{background:#fff;border:1px solid #e5e7eb;border-radius:8px;padding:14px 18px;margin-bottom:14px;display:flex;align-items:flex-end;gap:14px;flex-wrap:wrap}
+.save-strip .field{flex:1;min-width:140px}
+.save-msg{font-size:12px;padding:7px 12px;border-radius:5px;display:none}
+.save-msg.ok{background:#f0fdf4;color:#15803d;display:block}
+.save-msg.err{background:#fef2f2;color:#dc2626;display:block}
+/* History tab */
+.hist-row{display:flex;gap:10px;margin-bottom:10px;align-items:center}
+.hist-filter{flex:1;max-width:280px}
+.ht{width:100%;border-collapse:collapse;font-size:12px}
+.ht th{background:#f9fafb;border:1px solid #e5e7eb;padding:7px 10px;text-align:left;font-size:10px;font-weight:700;text-transform:uppercase;color:#6b7280;white-space:nowrap}
+.ht td{border:1px solid #e5e7eb;padding:7px 10px;vertical-align:middle}
+.ht tr:hover td{background:#fafafa}
+.ht .n{text-align:right;font-family:ui-monospace,monospace}
+.ht .load-btn{padding:4px 12px;background:#eff6ff;border:1px solid #93c5fd;border-radius:4px;color:#1d4ed8;font-size:11px;font-weight:700;cursor:pointer}
+.ht .load-btn:hover{background:#dbeafe}
+.ht .del-btn2{padding:4px 10px;background:#fef2f2;border:1px solid #fca5a5;border-radius:4px;color:#dc2626;font-size:11px;font-weight:700;cursor:pointer}
+.ht .del-btn2:hover{background:#fee2e2}
+.hist-empty{padding:32px;text-align:center;color:#9ca3af;font-size:13px}
+.loaded-badge{display:inline-block;background:#dcfce7;color:#15803d;padding:2px 8px;border-radius:10px;font-size:10px;font-weight:700;margin-left:8px}
+footer{text-align:center;padding:14px;font-size:11px;color:#9ca3af;border-top:1px solid #e5e7eb;margin-top:32px}
+</style>
+</head>
+<body>
+
+<div class="appbar">
+  <span class="badge">AMS</span>
+  <span class="badge2">Option 2</span>
+  <h1>Agent Ticket AMS Estimation Model &#8212; v16a &nbsp;<span id="loaded-label"></span></h1>
+</div>
+
+<div class="tabbar">
+  <button class="active" data-tab="inputs">&#9881; Inputs</button>
+  <button data-tab="model">&#128202; Estimation Model</button>
+  <button data-tab="summary">&#128203; Summary</button>
+  <button data-tab="history">&#128337; History</button>
+</div>
+
+<!-- ═══════════════════════════ INPUTS TAB ═══════════════════════════ -->
+<div class="page active" id="page-inputs">
+
+  <div class="card">
+    <div class="ct">How do you want to enter volume?</div>
+    <div class="radio-row">
+      <label><input type="radio" name="imode" value="tickets" checked> Enter Monthly Ticket Count directly</label>
+      <label><input type="radio" name="imode" value="apps"> Convert from Application Count</label>
+    </div>
+  </div>
+
+  <div class="card" id="sec-tix">
+    <div class="ct">Section 1 &#8212; Monthly Volume &amp; Ticket Mix</div>
+    <div class="g3">
+      <div class="field"><label>Total Monthly Tickets</label><input type="number" id="i-tix" value="2000" min="0"/></div>
+      <div class="field"><label>L1.5 How-To % of tickets</label><input type="number" id="i-p1" value="50" min="0" max="100"/></div>
+      <div class="field"><label>L2 Config Changes % of tickets</label><input type="number" id="i-p2" value="30" min="0" max="100"/></div>
+      <div class="field"><label>L3 Code Updates % of tickets</label><input type="number" id="i-p3" value="20" min="0" max="100"/></div>
+      <div class="field"><label>Enhancement Capacity (hrs/mo)</label><input type="number" id="i-enh" value="100" min="0"/></div>
+      <div class="field"><label>Client Agents (count)</label><input type="number" id="d-cag" value="1" min="0"/></div>
+      <div class="field"><label>IBM AO Essential Agents (count)</label><input type="number" id="d-iag" value="3" min="0"/></div>
+      <div class="field"><label>AI Governance Uplift %</label><input type="number" id="d-gov" value="0" min="0" max="50" step="1"/><span class="hint">Adds a % on top of total FTE &amp; cost</span></div>
+    </div>
+    <div class="vb ok" id="vb-mix">L1.5 + L2 + L3 = 100% &#10003;</div>
+  </div>
+
+  <div class="card" id="sec-apps" style="display:none">
+    <div class="ct">Section 1 &#8212; Application Count &#8594; Ticket Volume</div>
+    <div class="g3">
+      <div class="field"><label>Total Application Count</label><input type="number" id="a-apps" value="100" min="1"/></div>
+      <div class="field"><label>High Complexity Apps (%)</label><input type="number" id="a-hi" value="30" min="0" max="100"/><span class="hint">&#8776;150 tickets/app/month</span></div>
+      <div class="field"><label>Medium Complexity Apps (%)</label><input type="number" id="a-me" value="40" min="0" max="100"/><span class="hint">&#8776;30 tickets/app/month</span></div>
+      <div class="field"><label>Low Complexity Apps (%)</label><input type="number" id="a-lo" value="30" min="0" max="100"/><span class="hint">&#8776;5 tickets/app/month</span></div>
+      <div class="field"><label>Derived Tickets/App/Month</label><input id="a-rate" class="der" readonly/></div>
+      <div class="field"><label>Derived Monthly Tickets</label><input id="a-dtix" class="der" readonly/></div>
+    </div>
+    <div class="g3" style="margin-top:12px">
+      <div class="field"><label>L1.5 % of tickets</label><input type="number" id="a-p1" value="50" min="0" max="100"/></div>
+      <div class="field"><label>L2 % of tickets</label><input type="number" id="a-p2" value="30" min="0" max="100"/></div>
+      <div class="field"><label>L3 % of tickets</label><input type="number" id="a-p3" value="20" min="0" max="100"/></div>
+      <div class="field"><label>Enhancement Capacity (hrs/mo)</label><input type="number" id="a-enh" value="100" min="0"/></div>
+      <div class="field"><label>Client Agents (count)</label><input type="number" id="a-cag" value="1" min="0"/></div>
+      <div class="field"><label>IBM AO Essential Agents (count)</label><input type="number" id="a-iag" value="3" min="0"/></div>
+      <div class="field"><label>AI Governance Uplift %</label><input type="number" id="a-gov" value="0" min="0" max="50" step="1"/></div>
+    </div>
+    <div class="vb ok" id="vb-amix">L1.5 + L2 + L3 = 100% &#10003;</div>
+  </div>
+
+  <div class="card">
+    <div class="adv-hdr" id="adv-toggle"><span id="adv-arrow">&#9654;</span> Advanced &#8212; Model Defaults (pre-filled from v16a workbook)</div>
+    <div class="adv-body" id="adv-body">
+      <div style="margin-top:14px">
+        <div class="adv-st">Global Parameters</div>
+        <div class="g3">
+          <div class="field"><label>Utilisation hrs/person/month</label><input type="number" id="d-util" value="172.5" min="100" max="220" step="0.5"/></div>
+          <div class="field"><label>Blended Labour Rate ($/hr)</label><input type="number" id="d-rate" value="25" min="1"/></div>
+          <div class="field"><label>Agent cost coefficient (x human)</label><input type="number" id="d-acoef" value="0.25" min="0.01" max="1" step="0.01"/><span class="hint">0.25 = agents at 25% of human rate</span></div>
+        </div>
+      </div>
+      <div style="margin-top:16px">
+        <div class="adv-st">Agent Resolution % by Ticket Type</div>
+        <div class="g3">
+          <div class="field"><label>L1.5 Agent %</label><input type="number" id="d-ag1" value="80" min="0" max="100"/></div>
+          <div class="field"><label>L2 Agent %</label><input type="number" id="d-ag2" value="60" min="0" max="100"/></div>
+          <div class="field"><label>L3 Agent %</label><input type="number" id="d-ag3" value="50" min="0" max="100"/></div>
+          <div class="field"><label>Enhancements Agent %</label><input type="number" id="d-age" value="80" min="0" max="100"/></div>
+        </div>
+      </div>
+      <div style="margin-top:16px">
+        <div class="adv-st">Technology Distribution &amp; Human/Agent Effort (hrs/ticket)</div>
+        <table class="tt">
+          <thead><tr>
+            <th style="text-align:left;min-width:160px">Technology Name</th>
+            <th>Tix %</th>
+            <th>Hum L1.5</th><th>Hum L2</th><th>Hum L3</th>
+            <th>Agt L1.5</th><th>Agt L2</th><th>Agt L3</th>
+            <th></th>
+          </tr></thead>
+          <tbody id="tt-body"></tbody>
+        </table>
+        <button class="add-tech-btn" id="btn-add-tech">+ Add Technology Row</button>
+        <div class="vb ok" id="vb-tech" style="margin-top:6px">Tech distribution = 100% &#10003;</div>
+      </div>
+      <div style="margin-top:16px">
+        <div class="adv-st">Section 4 &#8212; Non-Ticketing Uplift %</div>
+        <div class="g3">
+          <div class="field"><label>App Administration %</label><input type="number" id="d-nt1" value="5" min="0" max="50"/></div>
+          <div class="field"><label>Batch &amp; Release %</label><input type="number" id="d-nt2" value="5" min="0" max="50"/></div>
+          <div class="field"><label>Preventive Maintenance %</label><input type="number" id="d-nt3" value="3" min="0" max="50"/></div>
+          <div class="field"><label>Standby Buffer %</label><input type="number" id="d-nt4" value="5" min="0" max="50"/></div>
+          <div class="field"><label>Others %</label><input type="number" id="d-nt5" value="2" min="0" max="50"/></div>
+          <div class="field"><label>Total %</label><input id="d-ntsum" class="der" readonly/></div>
+        </div>
+      </div>
+      <div style="margin-top:16px">
+        <div class="adv-st">Infrastructure &amp; Asset Costs (Monthly $)</div>
+        <div class="g3">
+          <div class="field"><label>Client Agent Hosting ($/agent/mo)</label><input type="number" id="d-inf1" value="175" min="0"/></div>
+          <div class="field"><label>EA Platform Monthly ($)</label><input type="number" id="d-inf2" value="150" min="0"/></div>
+          <div class="field"><label>EA Asset Cost ($/mo)</label><input type="number" id="d-inf3" value="1250" min="0"/></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div style="display:flex;gap:12px;align-items:center;margin-top:6px">
+    <button class="btn" id="btn-calc">Calculate Estimates &#8594;</button>
+  </div>
+</div>
+
+<!-- ═══════════════════════════ MODEL TAB ════════════════════════════ -->
+<div class="page" id="page-model">
+  <!-- Save strip — shown only after calculate -->
+  <div class="save-strip" id="save-strip" style="display:none">
+    <div class="field" style="min-width:180px"><label>Client / Opportunity Name</label><input type="text" id="meta-client" placeholder="e.g. Acme Corp AMS 2025"/></div>
+    <div class="field" style="min-width:160px"><label>Estimator Name</label><input type="text" id="meta-by" placeholder="Your name"/></div>
+    <div class="field" style="flex:2;min-width:200px"><label>Notes (optional)</label><input type="text" id="meta-notes" placeholder="e.g. Year 1 baseline, 3000 tickets/mo"/></div>
+    <button class="btn btn-green btn-sm" id="btn-save">&#128190; Save to DB</button>
+    <span class="save-msg" id="save-msg"></span>
+  </div>
+  <div id="out-model"><p style="padding:16px 0;color:#6b7280">Click <b>Calculate Estimates</b> on the Inputs tab first.</p></div>
+</div>
+
+<!-- ═══════════════════════════ SUMMARY TAB ══════════════════════════ -->
+<div class="page" id="page-summary">
+  <div id="out-summary"><p style="padding:16px 0;color:#6b7280">Click <b>Calculate Estimates</b> on the Inputs tab first.</p></div>
+</div>
+
+<!-- ═══════════════════════════ HISTORY TAB ══════════════════════════ -->
+<div class="page" id="page-history">
+  <div class="card">
+    <div class="ct">Saved Estimates</div>
+    <div class="hist-row">
+      <div class="field hist-filter"><label>Filter by Client</label><input type="text" id="hist-filter" placeholder="Type to filter..."/></div>
+      <button class="btn btn-sm" id="btn-hist-refresh" style="margin-top:20px">&#8635; Refresh</button>
+    </div>
+    <div id="hist-table-wrap"><p class="hist-empty">Loading&#8230;</p></div>
+  </div>
+</div>
+
+<footer>AMS Estimation Web v16a (Option 2 &#8212; Hosted + DB) &#8212; Made with IBM Bob</footer>
+
+<script>
+// ─────────────────────────────────────────────────────────────
+// API base — works when served from server.py at /app
+// Uses same origin so no CORS issues
+// ─────────────────────────────────────────────────────────────
+var API_BASE = window.location.origin;
+
+// ─────────────────────────────────────────────────────────────
+// Tech defaults
+// ─────────────────────────────────────────────────────────────
+var TECHS = [
+  {n:"Mainframe & Midrange",      p:20, hL1:1.5, hL2:3.0,  hL3:12.0, aL1:0.15, aL2:0.30, aL3:1.20},
+  {n:"Relational DB",             p:10, hL1:1.5, hL2:4.0,  hL3:12.0, aL1:0.15, aL2:0.40, aL3:1.20},
+  {n:"Web / Frameworks",          p:10, hL1:1.5, hL2:4.0,  hL3:11.0, aL1:0.15, aL2:0.40, aL3:1.10},
+  {n:"Integration - Middleware",  p:10, hL1:1.5, hL2:4.0,  hL3:9.0,  aL1:0.15, aL2:0.40, aL3:0.90},
+  {n:"NOSQL DB",                  p:10, hL1:1.5, hL2:4.0,  hL3:6.0,  aL1:0.15, aL2:0.40, aL3:0.60},
+  {n:"Integration - API Gateway", p:10, hL1:2.0, hL2:4.0,  hL3:10.0, aL1:0.20, aL2:0.40, aL3:1.00},
+  {n:"Industry Package",          p:10, hL1:1.5, hL2:4.0,  hL3:11.0, aL1:0.15, aL2:0.40, aL3:1.10},
+  {n:"BigData / DW / ECM",        p:10, hL1:1.0, hL2:3.0,  hL3:8.0,  aL1:0.10, aL2:0.30, aL3:0.80},
+  {n:"Data Integ / MDM",          p:10, hL1:1.0, hL2:3.0,  hL3:8.0,  aL1:0.10, aL2:0.30, aL3:0.80}
+];
+
+function calcAvgDefaults(){
+  var sum={hL1:0,hL2:0,hL3:0,aL1:0,aL2:0,aL3:0}, n=TECHS.length;
+  for(var i=0;i<n;i++){
+    sum.hL1+=TECHS[i].hL1; sum.hL2+=TECHS[i].hL2; sum.hL3+=TECHS[i].hL3;
+    sum.aL1+=TECHS[i].aL1; sum.aL2+=TECHS[i].aL2; sum.aL3+=TECHS[i].aL3;
+  }
+  return {
+    hL1:parseFloat((sum.hL1/n).toFixed(3)), hL2:parseFloat((sum.hL2/n).toFixed(3)),
+    hL3:parseFloat((sum.hL3/n).toFixed(3)), aL1:parseFloat((sum.aL1/n).toFixed(4)),
+    aL2:parseFloat((sum.aL2/n).toFixed(4)), aL3:parseFloat((sum.aL3/n).toFixed(4))
+  };
+}
+
+var _rowSeq=0;
+function wireRow(tr){
+  var inputs=tr.querySelectorAll("input");
+  for(var i=0;i<inputs.length;i++) inputs[i].addEventListener("input",function(){ chkTech(); recalc(); });
+}
+function buildTechRow(t, seq){
+  var tb=document.getElementById("tt-body"), sumRow=document.getElementById("tt-sum-row");
+  var tr=document.createElement("tr"); tr.setAttribute("data-seq",seq);
+  tr.innerHTML=
+    '<td class="td-name"><input class="tt-name" id="tn-'+seq+'" type="text" value="'+t.n+'"></td>'+
+    '<td><input class="tt-num" id="tp-'+seq+'" type="number" value="'+t.p+'" min="0" max="100" step="1"></td>'+
+    '<td><input class="tt-num" id="th1-'+seq+'" type="number" value="'+t.hL1+'" min="0.001" step="0.001"></td>'+
+    '<td><input class="tt-num" id="th2-'+seq+'" type="number" value="'+t.hL2+'" min="0.001" step="0.001"></td>'+
+    '<td><input class="tt-num" id="th3-'+seq+'" type="number" value="'+t.hL3+'" min="0.001" step="0.001"></td>'+
+    '<td><input class="tt-num" id="ta1-'+seq+'" type="number" value="'+t.aL1+'" min="0.0001" step="0.0001"></td>'+
+    '<td><input class="tt-num" id="ta2-'+seq+'" type="number" value="'+t.aL2+'" min="0.0001" step="0.0001"></td>'+
+    '<td><input class="tt-num" id="ta3-'+seq+'" type="number" value="'+t.aL3+'" min="0.0001" step="0.0001"></td>'+
+    '<td><button class="del-btn" title="Remove row" data-seq="'+seq+'">&times;</button></td>';
+  tb.insertBefore(tr, sumRow); wireRow(tr); return tr;
+}
+(function(){
+  var tb=document.getElementById("tt-body"), sr=document.createElement("tr");
+  sr.className="sr"; sr.id="tt-sum-row";
+  sr.innerHTML='<td>TOTAL</td><td id="tt-sum" colspan="8"></td>';
+  tb.appendChild(sr);
+  for(var i=0;i<TECHS.length;i++) buildTechRow(TECHS[i], _rowSeq++);
+})();
+document.getElementById("btn-add-tech").addEventListener("click",function(){
+  var avg=calcAvgDefaults();
+  var tr=buildTechRow({n:"New Technology",p:0,hL1:avg.hL1,hL2:avg.hL2,hL3:avg.hL3,aL1:avg.aL1,aL2:avg.aL2,aL3:avg.aL3},_rowSeq++);
+  tr.querySelector(".tt-name").select(); chkTech(); recalc();
+});
+document.getElementById("tt-body").addEventListener("click",function(e){
+  if(e.target && e.target.className==="del-btn"){
+    var rows=document.querySelectorAll("#tt-body tr[data-seq]");
+    if(rows.length<=1){ alert("At least one technology row is required."); return; }
+    var seq=e.target.getAttribute("data-seq");
+    var tr=document.querySelector("#tt-body tr[data-seq='"+seq+"']");
+    if(tr) tr.parentNode.removeChild(tr);
+    chkTech(); recalc();
+  }
+});
+
+// ─────────────────────────────────────────────────────────────
+// Helpers
+// ─────────────────────────────────────────────────────────────
+function g(id){ return parseFloat(document.getElementById(id).value)||0; }
+function s(id){ return document.getElementById(id); }
+function gv(id){ return document.getElementById(id).value||""; }
+function fmt(v,d){ d=d===undefined?0:d; if(typeof v!=="number"||!isFinite(v)) return "\u2014"; return v.toLocaleString("en-US",{minimumFractionDigits:d,maximumFractionDigits:d}); }
+function pc(v,d){ d=d===undefined?1:d; return fmt(v,d)+"%"; }
+function dol(v){ return "$"+fmt(v,0); }
+function fte(v){ return fmt(v,2); }
+
+function getTD(){
+  var rows=[], trs=document.querySelectorAll("#tt-body tr[data-seq]");
+  for(var i=0;i<trs.length;i++){
+    var seq=trs[i].getAttribute("data-seq"), nameEl=document.getElementById("tn-"+seq);
+    rows.push({name:nameEl?(nameEl.value||("Tech "+(i+1))):("Tech "+(i+1)),
+      pct:g("tp-"+seq)/100, hL1:g("th1-"+seq), hL2:g("th2-"+seq), hL3:g("th3-"+seq),
+      aL1:g("ta1-"+seq), aL2:g("ta2-"+seq), aL3:g("ta3-"+seq)});
+  }
+  return rows;
+}
+function chkMix(a,b,c,bid){
+  var sum=g(a)+g(b)+g(c), ok=Math.abs(sum-100)<0.6, el=s(bid);
+  el.className="vb "+(ok?"ok":"err");
+  el.textContent=ok?"L1.5 + L2 + L3 = "+pc(sum)+" \u2713":"! L1.5 + L2 + L3 = "+pc(sum)+" - must be 100%";
+}
+function chkTech(){
+  var td=getTD(), sum=0;
+  for(var i=0;i<td.length;i++) sum+=td[i].pct*100;
+  s("tt-sum").textContent=pc(sum);
+  var ok=Math.abs(sum-100)<0.6, el=s("vb-tech");
+  el.className="vb "+(ok?"ok":"err");
+  el.textContent=ok?"Tech distribution = "+pc(sum)+" \u2713":"! Tech distribution = "+pc(sum)+" - must sum to 100%";
+}
+function updateApp(){
+  var apps=g("a-apps"), rate=g("a-hi")/100*150+g("a-me")/100*30+g("a-lo")/100*5;
+  s("a-rate").value=rate.toFixed(2); s("a-dtix").value=Math.round(apps*rate);
+}
+function updateNT(){
+  s("d-ntsum").value=(g("d-nt1")+g("d-nt2")+g("d-nt3")+g("d-nt4")+g("d-nt5")).toFixed(1);
+}
+
+// ─────────────────────────────────────────────────────────────
+// Core calculation engine (mirrors v16a model exactly)
+// ─────────────────────────────────────────────────────────────
+var _lastResult=null;
+function calculate(){
+  var mode=document.querySelector("input[name=imode]:checked").value;
+  var totalTix,p1,p2,p3,enhHrs;
+  if(mode==="apps"){ totalTix=parseFloat(s("a-dtix").value)||0; p1=g("a-p1")/100; p2=g("a-p2")/100; p3=g("a-p3")/100; enhHrs=g("a-enh"); }
+  else             { totalTix=g("i-tix"); p1=g("i-p1")/100; p2=g("i-p2")/100; p3=g("i-p3")/100; enhHrs=g("i-enh"); }
+  var util=g("d-util"), lrate=g("d-rate"), acoef=g("d-acoef");
+  var ag1=g("d-ag1")/100, ag2=g("d-ag2")/100, ag3=g("d-ag3")/100, agE=g("d-age")/100;
+  var cagCt=mode==="apps"?g("a-cag"):g("d-cag"), iagCt=mode==="apps"?g("a-iag"):g("d-iag");
+  var govPct=(mode==="apps"?g("a-gov"):g("d-gov"))/100;
+  var ntPct=(g("d-nt1")+g("d-nt2")+g("d-nt3")+g("d-nt4")+g("d-nt5"))/100;
+
+  var tL1=totalTix*p1, tL2=totalTix*p2, tL3=totalTix*p3;
+  var agL1=tL1*ag1, agL2=tL2*ag2, agL3=tL3*ag3, agEnh=enhHrs*agE;
+  var huL1=tL1-agL1, huL2=tL2-agL2, huL3=tL3-agL3, huEnh=enhHrs-agEnh;
+  var totalAgRes=agL1+agL2+agL3, agPct=totalTix>0?(totalAgRes/totalTix)*100:0;
+  var mreHrs=17.25, mreC=cagCt*mreHrs, mreI=iagCt*mreHrs, totMRE=mreC+mreI, mreFTE=util>0?totMRE/util:0;
+
+  var techRows=getTD(), td=[];
+  for(var i=0;i<techRows.length;i++){
+    var t=techRows[i], tix=totalTix*t.pct;
+    var l1=tix*p1, l2=tix*p2, l3=tix*p3;
+    var aL1t=l1*ag1, aL2t=l2*ag2, aL3t=l3*ag3;
+    var hL1t=l1-aL1t, hL2t=l2-aL2t, hL3t=l3-aL3t;
+    var agEff=aL1t*t.aL1+aL2t*t.aL2+aL3t*t.aL3;
+    var huEff=hL1t*t.hL1+hL2t*t.hL2+hL3t*t.hL3;
+    var huOnlyEff=l1*t.hL1+l2*t.hL2+l3*t.hL3;
+    td.push({name:t.name, pct:t.pct, tix:tix,
+      agTix:aL1t+aL2t+aL3t, huTix:hL1t+hL2t+hL3t,
+      agEff:agEff, huEff:huEff, totEff:agEff+huEff, huOnlyEff:huOnlyEff,
+      agFTE:util>0?agEff/util:0, huFTE:util>0?huEff/util:0,
+      baseFTE:util>0?(agEff+huEff)*(1+ntPct)/util:0,
+      huOnlyFTE:util>0?huOnlyEff*(1+ntPct)/util:0});
+  }
+
+  var agentEff=0,humanEff=0,huOnlyEff=0;
+  for(var j=0;j<td.length;j++){ agentEff+=td[j].agEff; humanEff+=td[j].huEff; huOnlyEff+=td[j].huOnlyEff; }
+  var totEff2=agentEff+humanEff, ntEff=totEff2*ntPct, amsBase=totEff2+ntEff;
+  var huOnlyBase=huOnlyEff*(1+ntPct);
+  var agentFTE=util>0?agentEff/util:0, humanFTE=util>0?humanEff/util:0;
+  var amsBaseFTE=util>0?amsBase/util:0, huOnlyBaseFTE=util>0?huOnlyBase/util:0;
+  var totalFTE=amsBaseFTE+mreFTE, totalFTEhuOnly=huOnlyBaseFTE+mreFTE;
+  var fteSaved=huOnlyBaseFTE-amsBaseFTE, fteSavedPct=huOnlyBaseFTE>0?(fteSaved/huOnlyBaseFTE)*100:0;
+
+  var humCost=humanEff*lrate, agCost=agentEff*lrate*acoef, mreCost=totMRE*lrate;
+  var infra=(g("d-inf1")*cagCt)+g("d-inf2"), asset=g("d-inf3");
+  var subTotalMo=humCost+agCost+mreCost+infra+asset;
+  var govFTE=totalFTE*govPct, govCost=(humCost+agCost+mreCost)*govPct;
+  var totalMo=subTotalMo+govCost, totalAnn=totalMo*12, totalFTEwGov=totalFTE+govFTE;
+  var huOnlyCost=huOnlyEff*lrate+mreCost+infra+asset, huOnlyGovCost=huOnlyCost*(1+govPct), huOnlyAnn=huOnlyGovCost*12;
+  var costSaved=huOnlyGovCost-totalMo, costSavedPct=huOnlyGovCost>0?(costSaved/huOnlyGovCost)*100:0;
+
+  // Build flat inputs/results snapshots for saving to DB
+  var inputsSnap = {
+    mode:mode, total_monthly_tickets:Math.round(totalTix),
+    pct_l1_5:p1*100, pct_l2:p2*100, pct_l3:p3*100,
+    enhancement_hrs_per_month:enhHrs,
+    client_agents:cagCt, ibm_ao_agents:iagCt,
+    ag_res_l1:ag1*100, ag_res_l2:ag2*100, ag_res_l3:ag3*100, ag_res_enh:agE*100,
+    utilisation_hrs:util, labour_rate_usd:lrate, agent_cost_coeff:acoef,
+    ai_governance_pct:govPct*100,
+    nt_app_admin:g("d-nt1"),nt_batch:g("d-nt2"),nt_prev_maint:g("d-nt3"),nt_standby:g("d-nt4"),nt_others:g("d-nt5"),
+    infra_client_hosting_per_agent:g("d-inf1"), infra_ea_platform:g("d-inf2"), ea_asset_cost:g("d-inf3"),
+    tech_rows: techRows.map(function(t){ return {name:t.name,pct:t.pct*100,hum_l1:t.hL1,hum_l2:t.hL2,hum_l3:t.hL3,agt_l1:t.aL1,agt_l2:t.aL2,agt_l3:t.aL3}; })
+  };
+  var resultsSnap = {
+    total_monthly_tickets:Math.round(totalTix), total_agent_resolved:Math.round(totalAgRes),
+    automation_rate_pct:parseFloat(agPct.toFixed(1)),
+    agent_fte:parseFloat(agentFTE.toFixed(2)), human_fte:parseFloat(humanFTE.toFixed(2)),
+    ams_base_fte:parseFloat(amsBaseFTE.toFixed(2)), huonly_base_fte:parseFloat(huOnlyBaseFTE.toFixed(2)),
+    mre_fte:parseFloat(mreFTE.toFixed(2)), total_fte:parseFloat(totalFTE.toFixed(2)),
+    gov_fte:parseFloat(govFTE.toFixed(2)), total_fte_with_gov:parseFloat(totalFTEwGov.toFixed(2)),
+    fte_saved:parseFloat(fteSaved.toFixed(2)), fte_saved_pct:parseFloat(fteSavedPct.toFixed(1)),
+    total_annual_cost:parseFloat(totalAnn.toFixed(2)), total_monthly_cost:parseFloat(totalMo.toFixed(2)),
+    huonly_monthly_cost:parseFloat(huOnlyGovCost.toFixed(2)), cost_saved_monthly:parseFloat(costSaved.toFixed(2)), cost_saved_pct:parseFloat(costSavedPct.toFixed(1))
+  };
+
+  return {
+    mode:mode, totalTix:totalTix, p1:p1,p2:p2,p3:p3, enhHrs:enhHrs,
+    tL1:tL1,tL2:tL2,tL3:tL3,agL1:agL1,agL2:agL2,agL3:agL3,agEnh:agEnh,
+    huL1:huL1,huL2:huL2,huL3:huL3,huEnh:huEnh,
+    totalAgRes:totalAgRes,agPct:agPct,
+    agentEff:agentEff,humanEff:humanEff,totEff:totEff2,
+    ntEff:ntEff,ntPct:ntPct,amsBase:amsBase,huOnlyBase:huOnlyBase,
+    agentFTE:agentFTE,humanFTE:humanFTE,amsBaseFTE:amsBaseFTE,huOnlyBaseFTE:huOnlyBaseFTE,
+    mreFTE:mreFTE,totalFTE:totalFTE,totalFTEhuOnly:totalFTEhuOnly,
+    govPct:govPct,govFTE:govFTE,govCost:govCost,totalFTEwGov:totalFTEwGov,
+    fteSaved:fteSaved,fteSavedPct:fteSavedPct,
+    mreC:mreC,mreI:mreI,totMRE:totMRE,cagCt:cagCt,iagCt:iagCt,
+    humCost:humCost,agCost:agCost,mreCost:mreCost,infra:infra,asset:asset,
+    subTotalMo:subTotalMo,totalMo:totalMo,totalAnn:totalAnn,
+    huOnlyCost:huOnlyGovCost,huOnlyAnn:huOnlyAnn,
+    costSaved:costSaved,costSavedPct:costSavedPct,
+    util:util,lrate:lrate,acoef:acoef,td:td,
+    _inputs:inputsSnap, _results:resultsSnap
+  };
+}
+
+// ─────────────────────────────────────────────────────────────
+// Render helpers
+// ─────────────────────────────────────────────────────────────
+function kpi(cls,label,val,sub){ return '<div class="kpi '+cls+'"><div class="kl">'+label+'</div><div class="kv">'+val+'</div><div class="ks">'+sub+'</div></div>'; }
+
+function renderModel(r){
+  var H="";
+  H+='<div class="kpis4">';
+  H+=kpi("blue","Monthly Tickets",fmt(r.totalTix),r.mode==="apps"?"Derived from apps":"Manual entry");
+  H+=kpi("green","Agent-Resolved / mo",fmt(r.totalAgRes,0),pc(r.agPct)+" automation rate");
+  H+=kpi("teal","AMS Base FTE (with agents)",fte(r.amsBaseFTE),"Tickets + NT uplift ("+pc(r.ntPct*100)+")");
+  H+=kpi("purple","Total FTE incl. MRE + Gov",fte(r.totalFTEwGov),"MRE "+fte(r.mreFTE)+(r.govPct>0?" + Gov "+fte(r.govFTE):""));
+  H+='</div>';
+
+  H+='<div class="card"><div class="ct">Section 1 &#8212; Monthly Ticket Breakdown</div>';
+  H+='<table class="rt"><thead><tr><th>Type</th><th class="n">Mix %</th><th class="n">Total Tickets</th><th class="n ag">Agent-Resolved</th><th class="n ag">Agt %</th><th class="n hu">Human-Resolved</th><th class="n hu">Hum %</th></tr></thead><tbody>';
+  var s1=[["L1.5 \u2014 How To",r.p1,r.tL1,r.agL1,r.huL1],["L2 \u2014 Config Changes",r.p2,r.tL2,r.agL2,r.huL2],["L3 \u2014 Code Updates",r.p3,r.tL3,r.agL3,r.huL3],["Enhancements (hrs)",null,r.enhHrs,r.agEnh,r.huEnh]];
+  for(var i=0;i<s1.length;i++){
+    var rw=s1[i];
+    H+='<tr><td>'+rw[0]+'</td><td class="n">'+(rw[1]!==null?pc(rw[1]*100):"&#8212;")+'</td><td class="n">'+fmt(rw[2],0)+'</td>';
+    H+='<td class="n ag">'+fmt(rw[3],0)+'</td><td class="n ag">'+(rw[2]>0?pc(rw[3]/rw[2]*100):"&#8212;")+'</td>';
+    H+='<td class="n hu">'+fmt(rw[4],0)+'</td><td class="n hu">'+(rw[2]>0?pc(rw[4]/rw[2]*100):"&#8212;")+'</td></tr>';
+  }
+  H+='<tr class="tr"><td>TOTAL</td><td class="n">100%</td><td class="n">'+fmt(r.totalTix,0)+'</td><td class="n ag">'+fmt(r.totalAgRes,0)+'</td><td class="n ag">'+pc(r.agPct)+'</td><td class="n hu">'+fmt(r.totalTix-r.totalAgRes,0)+'</td><td class="n hu">'+pc(100-r.agPct)+'</td></tr>';
+  H+='</tbody></table></div>';
+
+  H+='<div class="p2">';
+  H+='<div class="card"><div class="ct">Section 3A &#8212; Agent Resolution Effort</div>';
+  H+='<table class="rt"><thead><tr><th>Type</th><th class="n ag">Tickets</th><th class="n ag">Effort Hrs/mo</th></tr></thead><tbody>';
+  var agR=r.totalAgRes||1;
+  var arows=[["L1.5",r.agL1],["L2",r.agL2],["L3",r.agL3]];
+  for(var i=0;i<arows.length;i++) H+='<tr><td>'+arows[i][0]+'</td><td class="n ag">'+fmt(arows[i][1],0)+'</td><td class="n ag">'+fmt(r.agentEff*arows[i][1]/agR,1)+'</td></tr>';
+  H+='<tr class="tr"><td colspan="2">Total Agent Effort &rarr; FTE</td><td class="n ag">'+fmt(r.agentEff,1)+' &rarr; <b>'+fte(r.agentFTE)+'</b></td></tr>';
+  H+='</tbody></table></div>';
+
+  H+='<div class="card"><div class="ct">Section 3B &#8212; Human Resolution Effort</div>';
+  H+='<table class="rt"><thead><tr><th>Type</th><th class="n hu">Tickets</th><th class="n hu">Effort Hrs/mo</th></tr></thead><tbody>';
+  var humRes=Math.max(r.totalTix-r.totalAgRes,1);
+  var hrows=[["L1.5",r.huL1],["L2",r.huL2],["L3",r.huL3]];
+  for(var i=0;i<hrows.length;i++) H+='<tr><td>'+hrows[i][0]+'</td><td class="n hu">'+fmt(hrows[i][1],0)+'</td><td class="n hu">'+fmt(r.humanEff*hrows[i][1]/humRes,1)+'</td></tr>';
+  H+='<tr class="tr"><td colspan="2">Total Human Effort &rarr; FTE</td><td class="n hu">'+fmt(r.humanEff,1)+' &rarr; <b>'+fte(r.humanFTE)+'</b></td></tr>';
+  H+='</tbody></table></div>';
+  H+='</div>';
+
+  H+='<div class="card"><div class="ct">Section 4 &#8212; AMS Base Effort (Non-Ticketing Uplift '+pc(r.ntPct*100)+')</div>';
+  H+='<table class="rt"><thead><tr><th>Component</th><th class="n">Hrs/mo</th><th class="n">Hrs/yr</th><th class="n">FTE</th></tr></thead><tbody>';
+  H+='<tr><td>Agent Resolution Effort</td><td class="n ag">'+fmt(r.agentEff,1)+'</td><td class="n ag">'+fmt(r.agentEff*12,0)+'</td><td class="n ag">'+fte(r.agentFTE)+'</td></tr>';
+  H+='<tr><td>Human Resolution Effort</td><td class="n hu">'+fmt(r.humanEff,1)+'</td><td class="n hu">'+fmt(r.humanEff*12,0)+'</td><td class="n hu">'+fte(r.humanFTE)+'</td></tr>';
+  H+='<tr><td>Combined Resolution</td><td class="n">'+fmt(r.totEff,1)+'</td><td class="n">'+fmt(r.totEff*12,0)+'</td><td class="n">'+fte(r.agentFTE+r.humanFTE)+'</td></tr>';
+  H+='<tr><td>Non-Ticketing Uplift ('+pc(r.ntPct*100)+')</td><td class="n">'+fmt(r.ntEff,1)+'</td><td class="n">'+fmt(r.ntEff*12,0)+'</td><td class="n">'+fte(r.ntEff/r.util)+'</td></tr>';
+  H+='<tr class="tr"><td><b>AMS Base Effort (with Agents)</b></td><td class="n">'+fmt(r.amsBase,1)+'</td><td class="n">'+fmt(r.amsBase*12,0)+'</td><td class="n"><b>'+fte(r.amsBaseFTE)+'</b></td></tr>';
+  H+='</tbody></table></div>';
+
+  H+='<div class="card"><div class="ct">Section 5 &#8212; Agentic AMS / MRE</div>';
+  H+='<table class="rt"><thead><tr><th>Activity</th><th class="n">Count</th><th class="n">Hrs/mo</th><th class="n">FTE</th></tr></thead><tbody>';
+  H+='<tr><td>Client Agent Support (17.25 hrs/agent)</td><td class="n">'+r.cagCt+'</td><td class="n">'+fmt(r.mreC,2)+'</td><td class="n">'+fte(r.mreC/r.util)+'</td></tr>';
+  H+='<tr><td>IBM AO Essential Agent Support</td><td class="n">'+r.iagCt+'</td><td class="n">'+fmt(r.mreI,2)+'</td><td class="n">'+fte(r.mreI/r.util)+'</td></tr>';
+  H+='<tr class="tr"><td colspan="2">Total MRE</td><td class="n">'+fmt(r.totMRE,2)+'</td><td class="n"><b>'+fte(r.mreFTE)+'</b></td></tr>';
+  H+='</tbody></table></div>';
+
+  H+='<div class="card"><div class="ct">FTE by Technology &#8212; Year 1</div>';
+  H+='<table class="rt"><thead><tr><th>Technology</th><th class="n">Tix %</th><th class="n">Tix/mo</th><th class="n ag">Agent FTE</th><th class="n hu">Human FTE</th><th class="n">Base FTE (Agentic)</th><th class="n ho">Base FTE (Human-Only)</th><th class="n" style="color:#16a34a">FTE Saved</th></tr></thead><tbody>';
+  for(var i=0;i<r.td.length;i++){
+    var t=r.td[i], sv=t.huOnlyFTE-t.baseFTE;
+    H+='<tr><td>'+t.name+'</td><td class="n">'+pc(t.pct*100)+'</td><td class="n">'+fmt(t.tix,0)+'</td>';
+    H+='<td class="n ag">'+fte(t.agFTE)+'</td><td class="n hu">'+fte(t.huFTE)+'</td>';
+    H+='<td class="n" style="font-weight:700">'+fte(t.baseFTE)+'</td><td class="n ho">'+fte(t.huOnlyFTE)+'</td>';
+    H+='<td class="n" style="color:#16a34a;font-weight:700">&#9660; '+fte(sv)+'</td></tr>';
+  }
+  H+='<tr class="tr"><td>TOTAL</td><td class="n">100%</td><td class="n">'+fmt(r.totalTix,0)+'</td>';
+  H+='<td class="n ag">'+fte(r.agentFTE)+'</td><td class="n hu">'+fte(r.humanFTE)+'</td>';
+  H+='<td class="n">'+fte(r.amsBaseFTE)+'</td><td class="n ho">'+fte(r.huOnlyBaseFTE)+'</td>';
+  H+='<td class="n" style="color:#16a34a;font-weight:700">&#9660; '+fte(r.fteSaved)+'</td></tr>';
+  H+='</tbody></table></div>';
+
+  H+='<div class="cmp-header">If No Agents Were Used &#8212; Human-Only Baseline vs Agentic Model</div>';
+  H+='<div class="cmp-body"><div style="padding:16px">';
+  H+='<table class="rt"><thead><tr><th>Metric</th><th class="n ho">Human-Only Baseline</th><th class="n" style="color:#2563eb">With Agents</th><th class="n" style="color:#16a34a">Savings</th></tr></thead><tbody>';
+  var cmpRows=[
+    ["AMS Base FTE",fte(r.huOnlyBaseFTE),fte(r.amsBaseFTE),"&#9660; "+fte(r.fteSaved)+" FTE ("+pc(r.fteSavedPct)+" reduction)"],
+    ["Total FTE (incl. MRE)",fte(r.totalFTEhuOnly),fte(r.totalFTE),"&#9660; "+fte(r.totalFTEhuOnly-r.totalFTE)+" FTE"],
+    ["Monthly Cost",dol(r.huOnlyCost),dol(r.totalMo),dol(r.costSaved)+" saved/mo"],
+    ["Annual Cost",dol(r.huOnlyAnn),dol(r.totalAnn),dol(r.huOnlyAnn-r.totalAnn)+" saved/yr ("+pc(r.costSavedPct)+")"]
+  ];
+  for(var i=0;i<cmpRows.length;i++){
+    H+='<tr><td>'+cmpRows[i][0]+'</td><td class="n ho">'+cmpRows[i][1]+'</td>';
+    H+='<td class="n" style="color:#2563eb;font-weight:700">'+cmpRows[i][2]+'</td>';
+    H+='<td class="n" style="color:#16a34a;font-weight:700">'+cmpRows[i][3]+'</td></tr>';
+  }
+  H+='</tbody></table></div></div>';
+
+  H+='<div class="card"><div class="ct">Cost Summary</div>';
+  H+='<table class="rt"><thead><tr><th>Component</th><th class="n">Monthly</th><th class="n">Annual</th><th class="n">Share</th></tr></thead><tbody>';
+  var crows=[["Human Labour",r.humCost],["Agent Labour (\xd7"+r.acoef+")",r.agCost],["MRE / Agent Services",r.mreCost],["Infrastructure",r.infra],["Asset Cost",r.asset]];
+  for(var i=0;i<crows.length;i++){
+    var v=crows[i][1];
+    H+='<tr><td>'+crows[i][0]+'</td><td class="n">'+dol(v)+'</td><td class="n">'+dol(v*12)+'</td><td class="n">'+(r.totalMo>0?pc(v/r.subTotalMo*100):"&#8212;")+'</td></tr>';
+  }
+  H+='<tr class="tr"><td>Sub-Total</td><td class="n">'+dol(r.subTotalMo)+'</td><td class="n">'+dol(r.subTotalMo*12)+'</td><td class="n">&#8212;</td></tr>';
+  if(r.govPct>0) H+='<tr class="gov-row"><td>AI Governance Uplift ('+pc(r.govPct*100)+')</td><td class="n">'+dol(r.govCost)+'</td><td class="n">'+dol(r.govCost*12)+'</td><td class="n">+'+pc(r.govPct*100)+'</td></tr>';
+  H+='<tr class="tr"><td><b>TOTAL</b></td><td class="n" style="color:#2563eb">'+dol(r.totalMo)+'</td><td class="n" style="color:#2563eb">'+dol(r.totalAnn)+'</td><td class="n">100%</td></tr>';
+  H+='</tbody></table></div>';
+
+  s("out-model").innerHTML=H;
+}
+
+function renderSummary(r){
+  var H="";
+  H+='<div class="savings-banner">';
+  H+='<div class="sb-item"><div class="sb-label">FTE Saved vs Human-Only</div><div class="sb-val">'+fte(r.fteSaved)+'</div><div class="sb-sub">'+pc(r.fteSavedPct)+" reduction in base FTE"+'</div></div>';
+  H+='<div class="sb-item"><div class="sb-label">Annual Cost Saving</div><div class="sb-val">'+dol(r.huOnlyAnn-r.totalAnn)+'</div><div class="sb-sub">vs human-only baseline</div></div>';
+  H+='<div class="sb-item"><div class="sb-label">Tickets Automated / mo</div><div class="sb-val">'+fmt(r.totalAgRes,0)+'</div><div class="sb-sub">'+pc(r.agPct)+" of total volume"+'</div></div>';
+  H+='<div class="sb-item"><div class="sb-label">Cost Reduction</div><div class="sb-val">'+pc(r.costSavedPct,0)+'</div><div class="sb-sub">vs human-only baseline</div></div>';
+  H+='</div>';
+
+  H+='<div class="kpis4">';
+  H+=kpi("blue","Monthly Tickets",fmt(r.totalTix),r.mode==="apps"?"Derived from apps":"Manual entry");
+  H+=kpi("teal","AMS Base FTE (Agentic)",fte(r.amsBaseFTE),'<span class="ho">Human-only: '+fte(r.huOnlyBaseFTE)+' FTE</span>');
+  H+=kpi("purple","Total FTE incl. Governance",fte(r.totalFTEwGov),"MRE "+fte(r.mreFTE)+(r.govPct>0?" + Gov "+fte(r.govFTE):""));
+  H+=kpi("orange","Annual AMS Cost",dol(r.totalAnn/1000)+"K",dol(r.totalMo)+"/month");
+  H+='</div>';
+
+  H+='<div class="p2">';
+  H+='<div class="card"><div class="ct">Effort Split &#8212; Agent vs Human</div>';
+  H+='<table class="rt"><thead><tr><th>Measure</th><th class="n ag">Agent</th><th class="n hu">Human</th><th class="n">Total</th></tr></thead><tbody>';
+  H+='<tr><td>Tickets / month</td><td class="n ag">'+fmt(r.totalAgRes,0)+'</td><td class="n hu">'+fmt(r.totalTix-r.totalAgRes,0)+'</td><td class="n">'+fmt(r.totalTix,0)+'</td></tr>';
+  H+='<tr><td>Effort hrs / month</td><td class="n ag">'+fmt(r.agentEff,1)+'</td><td class="n hu">'+fmt(r.humanEff,1)+'</td><td class="n">'+fmt(r.totEff,1)+'</td></tr>';
+  H+='<tr><td>FTE (resolution)</td><td class="n ag">'+fte(r.agentFTE)+'</td><td class="n hu">'+fte(r.humanFTE)+'</td><td class="n">'+fte(r.agentFTE+r.humanFTE)+'</td></tr>';
+  H+='<tr><td>Monthly cost</td><td class="n ag">'+dol(r.agCost)+'</td><td class="n hu">'+dol(r.humCost)+'</td><td class="n">'+dol(r.agCost+r.humCost)+'</td></tr>';
+  H+='</tbody></table></div>';
+  H+='<div class="card"><div class="ct">Annual Cost Breakdown</div>';
+  H+='<table class="rt"><thead><tr><th>Component</th><th class="n">Annual</th><th class="n">Share</th></tr></thead><tbody>';
+  var cb=[["Human Labour",r.humCost],["Agent Labour",r.agCost],["MRE Services",r.mreCost],["Infrastructure",r.infra],["Asset Cost",r.asset]];
+  for(var i=0;i<cb.length;i++) H+='<tr><td>'+cb[i][0]+'</td><td class="n">'+dol(cb[i][1]*12)+'</td><td class="n">'+(r.subTotalMo>0?pc(cb[i][1]/r.subTotalMo*100):"&#8212;")+'</td></tr>';
+  if(r.govPct>0) H+='<tr class="gov-row"><td>AI Governance Uplift</td><td class="n">'+dol(r.govCost*12)+'</td><td class="n">+'+pc(r.govPct*100)+'</td></tr>';
+  H+='<tr class="tr"><td>TOTAL</td><td class="n" style="color:#2563eb">'+dol(r.totalAnn)+'</td><td class="n">100%</td></tr>';
+  H+='</tbody></table></div>';
+  H+='</div>';
+
+  H+='<div class="card"><div class="ct">FTE by Technology &#8212; Agentic vs Human-Only</div>';
+  var maxFTE2=0;
+  for(var i=0;i<r.td.length;i++) if(r.td[i].huOnlyFTE>maxFTE2) maxFTE2=r.td[i].huOnlyFTE;
+  maxFTE2=maxFTE2||0.001;
+  for(var i=0;i<r.td.length;i++){
+    var t=r.td[i];
+    H+='<div class="sbar-row"><span class="sbar-label">'+t.name+'</span>';
+    H+='<div class="sbar-track"><div class="sbar-seg" style="width:'+(t.agFTE/maxFTE2*100).toFixed(1)+'%;background:#16a34a"></div>';
+    H+='<div class="sbar-seg" style="width:'+(t.huFTE/maxFTE2*100).toFixed(1)+'%;background:#2563eb"></div></div>';
+    H+='<span class="sbar-vals"><b>'+fte(t.baseFTE)+'</b> &nbsp;<span class="ho">'+fte(t.huOnlyFTE)+'</span></span></div>';
+  }
+  H+='<p style="font-size:11px;color:#9ca3af;margin-top:8px"><span style="color:#16a34a">&#9632;</span> Agent FTE &nbsp;<span style="color:#2563eb">&#9632;</span> Human FTE &nbsp;|&nbsp; <span class="ho">Amber = Human-Only baseline</span></p>';
+  H+='</div>';
+
+  H+='<div class="card"><div class="ct">Full Summary by Technology</div>';
+  H+='<table class="rt"><thead><tr><th rowspan="2">Technology</th><th rowspan="2" class="n">Tix %</th><th rowspan="2" class="n">Tix/mo</th>';
+  H+='<th colspan="3" style="text-align:center;color:#16a34a">Agent</th><th colspan="3" style="text-align:center;color:#2563eb">Human (Agentic)</th>';
+  H+='<th rowspan="2" class="n">Base FTE<br/>(Agentic)</th><th rowspan="2" class="n ho">Base FTE<br/>(Human-Only)</th><th rowspan="2" class="n" style="color:#16a34a">FTE Saved</th></tr>';
+  H+='<tr><th class="n ag">Tix</th><th class="n ag">Hrs</th><th class="n ag">FTE</th><th class="n hu">Tix</th><th class="n hu">Hrs</th><th class="n hu">FTE</th></tr>';
+  H+='</thead><tbody>';
+  for(var i=0;i<r.td.length;i++){
+    var t=r.td[i], sv3=t.huOnlyFTE-t.baseFTE;
+    H+='<tr><td>'+t.name+'</td><td class="n">'+pc(t.pct*100)+'</td><td class="n">'+fmt(t.tix,0)+'</td>';
+    H+='<td class="n ag">'+fmt(t.agTix,0)+'</td><td class="n ag">'+fmt(t.agEff,1)+'</td><td class="n ag">'+fte(t.agFTE)+'</td>';
+    H+='<td class="n hu">'+fmt(t.huTix,0)+'</td><td class="n hu">'+fmt(t.huEff,1)+'</td><td class="n hu">'+fte(t.huFTE)+'</td>';
+    H+='<td class="n" style="font-weight:700">'+fte(t.baseFTE)+'</td><td class="n ho">'+fte(t.huOnlyFTE)+'</td>';
+    H+='<td class="n" style="color:#16a34a;font-weight:700">&#9660; '+fte(sv3)+'</td></tr>';
+  }
+  H+='<tr class="tr"><td>TOTAL</td><td class="n">100%</td><td class="n">'+fmt(r.totalTix,0)+'</td>';
+  H+='<td class="n ag">'+fmt(r.totalAgRes,0)+'</td><td class="n ag">'+fmt(r.agentEff,1)+'</td><td class="n ag">'+fte(r.agentFTE)+'</td>';
+  H+='<td class="n hu">'+fmt(r.totalTix-r.totalAgRes,0)+'</td><td class="n hu">'+fmt(r.humanEff,1)+'</td><td class="n hu">'+fte(r.humanFTE)+'</td>';
+  H+='<td class="n">'+fte(r.amsBaseFTE)+'</td><td class="n ho">'+fte(r.huOnlyBaseFTE)+'</td>';
+  H+='<td class="n" style="color:#16a34a;font-weight:700">&#9660; '+fte(r.fteSaved)+'</td></tr>';
+  H+='</tbody></table></div>';
+  s("out-summary").innerHTML=H;
+}
+
+// ─────────────────────────────────────────────────────────────
+// Save to DB
+// ─────────────────────────────────────────────────────────────
+document.getElementById("btn-save").addEventListener("click", function(){
+  if(!_lastResult){ alert("Run Calculate first."); return; }
+  var msg=s("save-msg");
+  msg.className="save-msg"; msg.style.display="none";
+  var payload={
+    client_name: gv("meta-client"),
+    created_by:  gv("meta-by"),
+    notes:       gv("meta-notes"),
+    inputs:      _lastResult._inputs,
+    results:     _lastResult._results
+  };
+  fetch(API_BASE+"/api/estimates",{
+    method:"POST",
+    headers:{"Content-Type":"application/json"},
+    body:JSON.stringify(payload)
+  })
+  .then(function(r){ return r.ok ? r.json() : r.json().then(function(e){ throw new Error(JSON.stringify(e)); }); })
+  .then(function(data){
+    msg.className="save-msg ok";
+    msg.textContent="Saved as estimate #"+data.id+" — "+new Date(data.created_at).toLocaleString();
+    s("loaded-label").innerHTML='<span class="loaded-badge">Saved #'+data.id+'</span>';
+  })
+  .catch(function(e){
+    msg.className="save-msg err";
+    msg.textContent="Save failed: "+e.message;
+  });
+});
+
+// ─────────────────────────────────────────────────────────────
+// History tab — load & render
+// ─────────────────────────────────────────────────────────────
+function loadHistory(){
+  var filter=s("hist-filter").value.trim();
+  var url=API_BASE+"/api/estimates?limit=50"+(filter?"&client_name="+encodeURIComponent(filter):"");
+  var wrap=s("hist-table-wrap");
+  wrap.innerHTML='<p class="hist-empty">Loading&#8230;</p>';
+  fetch(url)
+  .then(function(r){ return r.json(); })
+  .then(function(rows){
+    if(!rows||rows.length===0){ wrap.innerHTML='<p class="hist-empty">No saved estimates yet. Run a calculation and click Save to DB.</p>'; return; }
+    var H='<table class="ht"><thead><tr><th>#</th><th>Client</th><th>Estimator</th><th>Date</th><th class="n">Tickets/mo</th><th class="n">Annual Cost</th><th class="n">FTE Saved</th><th class="n">Automation</th><th>Notes</th><th colspan="2"></th></tr></thead><tbody>';
+    for(var i=0;i<rows.length;i++){
+      var e=rows[i], dt=new Date(e.created_at).toLocaleDateString("en-GB",{day:"2-digit",month:"short",year:"numeric"});
+      H+='<tr><td style="font-family:monospace;color:#6b7280">#'+e.id+'</td>';
+      H+='<td style="font-weight:600">'+escHtml(e.client_name||"&#8212;")+'</td>';
+      H+='<td>'+escHtml(e.created_by||"&#8212;")+'</td>';
+      H+='<td style="white-space:nowrap">'+dt+'</td>';
+      H+='<td class="n">'+e.total_tickets.toLocaleString()+'</td>';
+      H+='<td class="n">$'+Math.round(e.annual_cost_usd).toLocaleString()+'</td>';
+      H+='<td class="n" style="color:#16a34a;font-weight:700">'+e.fte_saved.toFixed(2)+'</td>';
+      H+='<td class="n">'+e.automation_rate.toFixed(1)+'%</td>';
+      H+='<td style="font-size:11px;color:#6b7280;max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+escHtml(e.notes||"")+'</td>';
+      H+='<td><button class="load-btn" data-id="'+e.id+'">Load</button></td>';
+      H+='<td><button class="del-btn2" data-id="'+e.id+'">Del</button></td>';
+      H+='</tr>';
+    }
+    H+='</tbody></table>';
+    wrap.innerHTML=H;
+
+    // Load button
+    wrap.querySelectorAll(".load-btn").forEach(function(btn){
+      btn.addEventListener("click",function(){
+        var id=this.getAttribute("data-id");
+        fetch(API_BASE+"/api/estimates/"+id)
+        .then(function(r){ return r.json(); })
+        .then(function(detail){ restoreInputs(detail); })
+        .catch(function(e){ alert("Load failed: "+e); });
+      });
+    });
+    // Delete button
+    wrap.querySelectorAll(".del-btn2").forEach(function(btn){
+      btn.addEventListener("click",function(){
+        var id=this.getAttribute("data-id");
+        if(!confirm("Delete estimate #"+id+"?")) return;
+        fetch(API_BASE+"/api/estimates/"+id,{method:"DELETE"})
+        .then(function(){ loadHistory(); })
+        .catch(function(e){ alert("Delete failed: "+e); });
+      });
+    });
+  })
+  .catch(function(e){ wrap.innerHTML='<p class="hist-empty" style="color:#dc2626">Could not load history: '+e+'</p>'; });
+}
+
+function escHtml(t){ return String(t).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
+
+// ─────────────────────────────────────────────────────────────
+// Restore inputs from a saved estimate
+// ─────────────────────────────────────────────────────────────
+function restoreInputs(detail){
+  var inp=detail.inputs;
+  if(!inp){ alert("No inputs data in this estimate."); return; }
+  // Switch mode
+  var mode=inp.mode||"tickets";
+  document.querySelectorAll("input[name=imode]").forEach(function(r){ r.checked=(r.value===mode); });
+  s("sec-tix").style.display=mode==="apps"?"none":"block";
+  s("sec-apps").style.display=mode==="apps"?"block":"none";
+
+  function setVal(id,v){ var el=document.getElementById(id); if(el&&v!==undefined&&v!==null) el.value=v; }
+  if(mode==="apps"){
+    setVal("a-apps",inp.total_apps); setVal("a-hi",inp.hi_pct); setVal("a-me",inp.me_pct); setVal("a-lo",inp.lo_pct);
+    setVal("a-p1",inp.pct_l1_5); setVal("a-p2",inp.pct_l2); setVal("a-p3",inp.pct_l3);
+    setVal("a-enh",inp.enhancement_hrs_per_month); setVal("a-cag",inp.client_agents); setVal("a-iag",inp.ibm_ao_agents); setVal("a-gov",inp.ai_governance_pct);
+    updateApp();
+  } else {
+    setVal("i-tix",inp.total_monthly_tickets);
+    setVal("i-p1",inp.pct_l1_5); setVal("i-p2",inp.pct_l2); setVal("i-p3",inp.pct_l3);
+    setVal("i-enh",inp.enhancement_hrs_per_month); setVal("d-cag",inp.client_agents); setVal("d-iag",inp.ibm_ao_agents); setVal("d-gov",inp.ai_governance_pct);
+  }
+  setVal("d-util",inp.utilisation_hrs); setVal("d-rate",inp.labour_rate_usd); setVal("d-acoef",inp.agent_cost_coeff);
+  setVal("d-ag1",inp.ag_res_l1); setVal("d-ag2",inp.ag_res_l2); setVal("d-ag3",inp.ag_res_l3); setVal("d-age",inp.ag_res_enh);
+  setVal("d-nt1",inp.nt_app_admin); setVal("d-nt2",inp.nt_batch); setVal("d-nt3",inp.nt_prev_maint); setVal("d-nt4",inp.nt_standby); setVal("d-nt5",inp.nt_others);
+  setVal("d-inf1",inp.infra_client_hosting_per_agent); setVal("d-inf2",inp.infra_ea_platform); setVal("d-inf3",inp.ea_asset_cost);
+
+  // Restore tech rows
+  if(inp.tech_rows&&inp.tech_rows.length>0){
+    var tb=document.getElementById("tt-body"), sr=document.getElementById("tt-sum-row");
+    document.querySelectorAll("#tt-body tr[data-seq]").forEach(function(r){ r.parentNode.removeChild(r); });
+    inp.tech_rows.forEach(function(t){
+      buildTechRow({n:t.name,p:t.pct,hL1:t.hum_l1,hL2:t.hum_l2,hL3:t.hum_l3,aL1:t.agt_l1,aL2:t.agt_l2,aL3:t.agt_l3}, _rowSeq++);
+    });
+  }
+
+  s("loaded-label").innerHTML='<span class="loaded-badge">Loaded #'+detail.id+' &mdash; '+escHtml(detail.client_name||"")+'</span>';
+  s("meta-client").value=detail.client_name||""; s("meta-by").value=detail.created_by||""; s("meta-notes").value=detail.notes||"";
+
+  // Switch to inputs tab so user sees what was loaded
+  switchTab("inputs");
+  chkTech(); updateNT(); recalc();
+  // Then auto-calculate and go to model tab
+  setTimeout(function(){
+    _ready=true;
+    var r=calculate(); renderModel(r); renderSummary(r); _lastResult=r;
+    s("save-strip").style.display="flex";
+    switchTab("model");
+  }, 100);
+}
+
+// ─────────────────────────────────────────────────────────────
+// Tab switching
+// ─────────────────────────────────────────────────────────────
+function switchTab(tab){
+  document.querySelectorAll(".tabbar button").forEach(function(b){ b.classList.toggle("active",b.getAttribute("data-tab")===tab); });
+  document.querySelectorAll(".page").forEach(function(p){ p.classList.toggle("active",p.id==="page-"+tab); });
+  if(tab==="history") loadHistory();
+}
+document.querySelectorAll(".tabbar button").forEach(function(btn){
+  btn.addEventListener("click",function(){ switchTab(this.getAttribute("data-tab")); });
+});
+
+// ─────────────────────────────────────────────────────────────
+// Calculate button
+// ─────────────────────────────────────────────────────────────
+var _ready=false;
+function recalc(){
+  chkMix("i-p1","i-p2","i-p3","vb-mix"); chkMix("a-p1","a-p2","a-p3","vb-amix");
+  chkTech(); updateNT();
+  if(_ready){ var r=calculate(); renderModel(r); renderSummary(r); _lastResult=r; }
+}
+
+document.querySelectorAll("input:not(.tt-name):not(.tt-num):not(.der), select").forEach(function(el){
+  el.addEventListener("input",function(e){
+    var id=e.target.id;
+    if(id==="a-apps"||id==="a-hi"||id==="a-me"||id==="a-lo") updateApp();
+    recalc();
+  });
+});
+document.querySelectorAll("input[name=imode]").forEach(function(r){
+  r.addEventListener("change",function(){
+    var apps=document.querySelector("input[name=imode]:checked").value==="apps";
+    s("sec-tix").style.display=apps?"none":"block"; s("sec-apps").style.display=apps?"block":"none"; recalc();
+  });
+});
+s("adv-toggle").addEventListener("click",function(){
+  var open=s("adv-body").classList.toggle("open");
+  s("adv-arrow").textContent=open?"\u25bc":"\u25ba";
+});
+document.getElementById("btn-calc").addEventListener("click",function(){
+  _ready=true;
+  var r=calculate(); renderModel(r); renderSummary(r); _lastResult=r;
+  s("save-strip").style.display="flex";
+  s("save-msg").className="save-msg"; s("save-msg").style.display="none";
+  switchTab("model");
+});
+document.getElementById("btn-hist-refresh").addEventListener("click",loadHistory);
+document.getElementById("hist-filter").addEventListener("input",function(){ clearTimeout(this._t); this._t=setTimeout(loadHistory,400); });
+
+// ─────────────────────────────────────────────────────────────
+// Init
+// ─────────────────────────────────────────────────────────────
+updateApp(); updateNT();
+chkMix("i-p1","i-p2","i-p3","vb-mix"); chkTech();
+</script>
+</body>
+</html>
